@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANIK CIC CDF Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy:#0b1f3a; --blue:#155eef; --blue2:#eaf1ff; --green:#0f9f6e;
+      --red:#d92d20; --amber:#b54708; --bg:#f4f7fb; --card:#ffffff;
+      --text:#172033; --muted:#667085; --line:#d9e2ef;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+    .top{background:linear-gradient(135deg,var(--navy),#143b70);color:#fff;padding:24px 28px;box-shadow:0 5px 18px rgba(11,31,58,.18)}
+    .brand{max-width:1280px;margin:auto;display:flex;justify-content:space-between;gap:18px;align-items:center}
+    .brand h1{margin:0;font-size:25px;letter-spacing:.2px}.brand p{margin:6px 0 0;color:#d8e6ff;font-size:13px}
+    .badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:9px 12px;border-radius:12px;font-size:12px;white-space:nowrap}
+    .wrap{max-width:1280px;margin:22px auto;padding:0 18px 40px}.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px rgba(16,24,40,.05);padding:20px}
+    h2{font-size:17px;margin:0 0 14px}.sub{font-size:12px;color:var(--muted);margin-top:-7px;margin-bottom:16px;line-height:1.5}
+    label{font-size:12px;font-weight:700;color:#344054;display:block;margin:0 0 6px}.field{margin-bottom:14px}
+    input[type=file],input[type=date],select{width:100%;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 11px;font-size:13px;color:#172033;outline:none}
+    input:focus,select:focus{border-color:#84adff;box-shadow:0 0 0 3px #eaf1ff}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .check{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfe}
+    .check input{margin-top:2px}.check b{font-size:12px}.check small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px;line-height:1.35}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer}
+    .primary{background:var(--blue);color:#fff}.secondary{background:#eef3fb;color:#1d2939}.btn:disabled{opacity:.55;cursor:not-allowed}
+    .note{background:#f0f7ff;border:1px solid #cfe2ff;border-radius:12px;padding:12px;font-size:12px;line-height:1.55;color:#29415f}
+    .status{margin-top:14px;border-radius:12px;padding:12px;font-size:12px;display:none;white-space:pre-wrap;line-height:1.55}.status.info{display:block;background:#eef4ff;color:#264a8a;border:1px solid #c7d7fe}.status.ok{display:block;background:#ecfdf3;color:#067647;border:1px solid #abefc6}.status.err{display:block;background:#fef3f2;color:#b42318;border:1px solid #fecdca}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 16px}.kpi{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcfe}.kpi span{display:block;color:var(--muted);font-size:10px}.kpi b{display:block;font-size:21px;margin-top:3px}
+    .downloads{display:grid;gap:9px}.download{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);padding:11px;border-radius:11px}.download .meta{min-width:0}.download strong{display:block;font-size:12px;word-break:break-all}.download small{color:var(--muted);font-size:10px}.download button{background:#eaf1ff;color:#174ea6;border:0;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer}
+    table{border-collapse:collapse;width:100%;font-size:11px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:#f8fafc;color:#475467;position:sticky;top:0}.tablewrap{max-height:310px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+    .footer{margin-top:18px;text-align:center;color:var(--muted);font-size:11px}.rulelist{font-size:11.5px;line-height:1.6;color:#475467;padding-left:18px;margin:10px 0 0}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.row,.checks{grid-template-columns:1fr}.brand{align-items:flex-start;flex-direction:column}.kpis{grid-template-columns:1fr 1fr 1fr}}
+  </style>
+</head>
+<body>
+<header class="top"><div class="brand"><div><h1>ANIK CIC CDF Generator</h1><p>UCRF 3.3.1 • JLG / Individual • Bureau-specific CDF creation and validation</p></div><div class="badge">Local browser processing • No customer data upload</div></div></header>
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>1. Upload & Submission Settings</h2>
+      <p class="sub">Use the regular weekly Excel for Equifax, Experian and CIBIL. CRIF High Mark must use its separate Excel source.</p>
+      <div class="field"><label>Common Excel — Equifax / Experian / CIBIL</label><input id="commonFile" type="file" accept=".xlsx,.xls,.csv" /></div>
+      <div class="field"><label>Separate CRIF High Mark Excel</label><input id="highmarkFile" type="file" accept=".xlsx,.xls,.csv" /></div>
+      <div class="row">
+        <div class="field"><label>Reported Date</label><input id="reportedDate" type="date" /></div>
+        <div class="field"><label>File Creation Date</label><input id="creationDate" type="date" /></div>
+      </div>
+      <div class="field"><label>Submission Frequency</label><select id="frequency"><option value="W1">W1 — 9th</option><option value="W2">W2 — 16th</option><option value="W3" selected>W3 — 23rd</option><option value="ME">ME — Month End</option><option value="RR">RR — Rejection Resubmission</option><option value="DC">DC — Data Correction / Dispute</option><option value="AH">AH — Adhoc</option></select></div>
+      <div class="field"><label>Generate Files For</label><div class="checks">
+        <label class="check"><input id="eq" type="checkbox" checked><span><b>Equifax</b><small>Member ID 027FI00718 • 100 fields • DPD 000 → Amount Overdue 0</small></span></label>
+        <label class="check"><input id="ex" type="checkbox" checked><span><b>Experian</b><small>Member ID NBFANI2845 • Standard 100 fields</small></span></label>
+        <label class="check"><input id="ci" type="checkbox" checked><span><b>TransUnion CIBIL</b><small>Member ID NB4297 • 100 fields + trailing blank dummy</small></span></label>
+        <label class="check"><input id="hm" type="checkbox"><span><b>CRIF High Mark</b><small>Member ID NBF0001581 • Separate source required</small></span></label>
+      </div></div>
+      <div class="actions"><button class="btn secondary" id="analyzeBtn">Analyze Excel</button><button class="btn primary" id="generateBtn">Generate CDF Files</button><button class="btn secondary" id="resetBtn">Reset</button></div>
+      <div id="status" class="status"></div>
+    </section>
+
+    <aside class="card">
+      <h2>Confirmed ANIK Rules</h2>
+      <div class="note"><b>Operational rules locked in the programme:</b><br>Equifax uses zero overdue when DPD is 000. CIBIL uses the extra trailing blank position confirmed by its 100% DSR. High Mark is generated only from its separate source Excel.</div>
+      <ul class="rulelist">
+        <li>Header 190 bytes, trailer 36 bytes, ASCII, CRLF, no BOM.</li>
+        <li>JLG source must contain exactly 100 columns.</li>
+        <li>T01 is converted to T02; T03 group identifier is cleared.</li>
+        <li>Aadhaar Verhoeff, individual PAN, voter ID and telephone validations.</li>
+        <li>DPD padded to 3 digits; credit-status consistency checks.</li>
+        <li>Unsafe contradictory records are held out and listed separately.</li>
+        <li>Known ANIK PIN corrections and UCRF field normalisations are applied.</li>
+      </ul>
+      <div class="note" style="margin-top:14px;background:#fffaeb;border-color:#fedf89;color:#7a2e0e"><b>Important:</b> Portal processing report / DSR remains the final acceptance proof. Do not resubmit a successful file unless the CIC asks.</div>
+    </aside>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>2. Processing Result</h2>
+    <div class="kpis"><div class="kpi"><span>Source Records</span><b id="sourceKpi">0</b></div><div class="kpi"><span>Submit-ready</span><b id="readyKpi">0</b></div><div class="kpi"><span>Held Out</span><b id="heldKpi">0</b></div></div>
+    <div id="downloads" class="downloads"><div class="sub">Generated files will appear here.</div></div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>3. Held-out Records</h2><p class="sub">These records are not silently altered. Correct them in the source system and include them in a later correction/resubmission.</p>
+    <div class="tablewrap"><table><thead><tr><th>Source</th><th>Excel Row</th><th>Member ID</th><th>Account No.</th><th>Status</th><th>Reason</th></tr></thead><tbody id="excludedBody"><tr><td colspan="6">No processing completed.</td></tr></tbody></table></div>
+  </section>
+  <div class="footer">ANIK Financial Services Private Limited • Internal CIC Submission Utility</div>
+</main>
+<script>
+'use strict';
+const IDS={Equifax:'027FI00718',Experian:'NBFANI2845',CIBIL:'NB4297',HighMark:'NBF0001581'};
+const COMPANY='ANIK FINANCIAL SERVICES PVT';
+const EXPECTED_HEADERS=['Segment Identifier','Member Identifier','Branch Identifier','Center Identifier','Group Identifier','Member Name'];
+const PIN_CORR={
+ 'KALLAM|ATHARDI|962390':'413507','KALLAM|RATNAPUR|906711':'413525','HINGOLI|BHIRDA|451543':'431513',
+ 'KALLAM|BHATSANGVI|801005':'413507','KALLAM|WAGHACHIWADI|413404':'413507','KALLAM|BHOGJI|962390':'413507',
+ 'KAIJ|TANDULWADI DHARUR|413507':'431003'
+};
+const PURPOSE_MAP={
+ 'AGRICULTURE ACTIVITIES':'AGRICULTURE','PURCHASE AND REPAIR OF VEHICLE':'VEHICLE PURCHASE',
+ 'WC SERVICE CENTER / GARRAGE':'SERVICE CENTER','OTHER PROD N MANU BUSINESS':'OTHER BUSINESS',
+ 'HOMEMADE FOOD PRODUCTS':'HOMEMADE FOOD','GENERAL PURPOSE LIVELIHOOD PROMOTION':'GENERAL PURPOSE',
+ 'TOILET/BATHROOM CONSTRUCTIONS':'TOILET/BATHROOM'
+};
+const OCC_MAP={'SELF EMPLOYED':'Z06','SALARIED':'Z05'};
+const CASTE_MAP={'GENERAL':'V05','OBC':'V03','SC':'V01','OC':'V05','MINORITY':'V09','OTHERS':'V08','ST':'V02'};
+const ROLE_MAP={'Y':'L01','N':'L03','':'L04'};
+let analysis=null, generated=[];
+
+function showStatus(msg,type='info'){const el=document.getElementById('status');el.className='status '+type;el.textContent=msg;}
+function padRight(v,n){v=String(v??'');return (v+' '.repeat(n)).slice(0,n)}
+function asciiNorm(v){let s=String(v??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'');s=s.replace(/[|\r\n\t]/g,' ');s=[...s].filter(c=>{const x=c.charCodeAt(0);return x>=32&&x<=126}).join('');return s.replace(/\s+/g,' ').trim()}
+function trunc(v,n){return String(v??'').slice(0,n).replace(/\s+$/,'')}
+function digits(v){return String(v??'').replace(/\D/g,'')}
+function numeric(v,allowNegative=false){let s=asciiNorm(v).replace(/,/g,'');if(!s)return'';let m=s.match(/^(-?\d+)(?:\.\d+)?$/);if(m)s=m[1];else{s=s.replace(/[^\d-]/g,'');if(!s)return''}if(s.startsWith('-')&&!allowNegative)return'';let neg=s.startsWith('-'),d=neg?s.slice(1):s;d=d.replace(/^0+(?=\d)/,'')||'0';return(neg?'-':'')+d}
+function dateObj(ddmmyyyy){if(!/^\d{8}$/.test(ddmmyyyy))return null;const d=+ddmmyyyy.slice(0,2),m=+ddmmyyyy.slice(2,4),y=+ddmmyyyy.slice(4);const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?x:null}
+function ddmmyyyy(htmlDate){if(!htmlDate)return'';const [y,m,d]=htmlDate.split('-');return d+m+y}
+function sha1(msg){function rl(n,s){return(n<<s)|(n>>>32-s)}function hx(v){return('00000000'+(v>>>0).toString(16)).slice(-8)}let m=unescape(encodeURIComponent(msg)),l=m.length,wa=[];for(let i=0;i<l-3;i+=4)wa.push(m.charCodeAt(i)<<24|m.charCodeAt(i+1)<<16|m.charCodeAt(i+2)<<8|m.charCodeAt(i+3));let i=l%4,t=i===0?0x080000000:i===1?m.charCodeAt(l-1)<<24|0x0800000:i===2?m.charCodeAt(l-2)<<24|m.charCodeAt(l-1)<<16|0x08000:m.charCodeAt(l-3)<<24|m.charCodeAt(l-2)<<16|m.charCodeAt(l-1)<<8|0x80;wa.push(t);while(wa.length%16!==14)wa.push(0);wa.push(l>>>29);wa.push((l<<3)&0xffffffff);let h0=0x67452301,h1=0xEFCDAB89,h2=0x98BADCFE,h3=0x10325476,h4=0xC3D2E1F0;for(let b=0;b<wa.length;b+=16){let w=new Array(80);for(let j=0;j<16;j++)w[j]=wa[b+j];for(let j=16;j<80;j++)w[j]=rl(w[j-3]^w[j-8]^w[j-14]^w[j-16],1);let a=h0,c=h1,d=h2,e=h3,f=h4;for(let j=0;j<80;j++){let q,k;if(j<20){q=(c&d)|((~c)&e);k=0x5A827999}else if(j<40){q=c^d^e;k=0x6ED9EBA1}else if(j<60){q=(c&d)|(c&e)|(d&e);k=0x8F1BBCDC}else{q=c^d^e;k=0xCA62C1D6}let temp=(rl(a,5)+q+f+k+w[j])|0;f=e;e=d;d=rl(c,30);c=a;a=temp}h0=(h0+a)|0;h1=(h1+c)|0;h2=(h2+d)|0;h3=(h3+e)|0;h4=(h4+f)|0}return(hx(h0)+hx(h1)+hx(h2)+hx(h3)+hx(h4)).toUpperCase()}
+function groupTransform(v,loanCat){let s=asciiNorm(v);if(loanCat==='T03')return'';return s.length>50?trunc(s.slice(0,41),41)+'_'+sha1(s).slice(0,8):s}
+function nameTransform(v){return asciiNorm(v).toUpperCase().replace(/\d/g,'').replace(/\s+/g,' ').trim()}
+const DT=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const PT=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+function validVerhoeff(s){let c=0;[...s].reverse().forEach((x,i)=>c=DT[c][PT[i%8][+x]]);return c===0}
+function aadhaar(v){let s=digits(v);return s.length===12&&s!== '000000000000'&&new Set(s).size>1&&validVerhoeff(s)?s:''}
+function pan(v){let s=asciiNorm(v).toUpperCase();return /^[A-Z]{3}P[A-Z][0-9]{4}[A-Z]$/.test(s)?s:''}
+function voter(v,panSource){let s=asciiNorm(v).toUpperCase().replace(/[^A-Z0-9]/g,'');const p=pan(panSource);if(s.length<6||s.length>15||!/^[A-Z]/.test(s)||p&&s===p)return'';return s}
+function phone(v){let s=digits(v);if(s.length===12&&s.startsWith('91'))s=s.slice(2);else if(s.length===11&&s.startsWith('0'))s=s.slice(1);if(s.length!==10||!/[5-9]/.test(s[0]))return'';if(new Set(s).size===1||['1234567890','0987654321','9876543210','0123456789','1234567596'].includes(s))return'';return s}
+function bankFields(r){let n=asciiNorm(r[44]),b=asciiNorm(r[45]),a=asciiNorm(r[46]);return a?[trunc(n,50),trunc(b,50),trunc(a,35)]:['','','']}
+function purpose(v){let s=asciiNorm(v);return PURPOSE_MAP[s.toUpperCase()]||trunc(s,20)}
+function isPositive(v){return Number(v)>0}
+function transformRow(src,reported,equifax=false,highmark=false){let r=Array.from({length:100},(_,i)=>asciiNorm(src[i]??''));
+  r[0]='CNSCRD';r[1]=trunc(r[1],35);r[2]=trunc(r[2].toUpperCase(),30);r[3]=trunc(r[3],30);
+  let loanCat=r[70]==='T01'?'T02':r[70];r[4]=groupTransform(r[4],loanCat);r[5]=nameTransform(r[5]);r[6]='';r[9]=digits(r[9]).slice(0,8);r[10]=r[11]='';r[12]=r[12].toUpperCase();r[13]=r[13].toUpperCase();for(let i=14;i<27;i++)r[i]='';
+  r[27]=voter(r[27],r[29]);r[28]=aadhaar(r[28]);r[29]=pan(r[29]);for(let i=30;i<37;i++)r[i]='';r[38]=phone(r[38]);r[37]=r[38]?'P03':'';r[40]=phone(r[40]);r[39]=r[40]?'P03':'';r[41]=r[42]=r[43]='';
+  [r[44],r[45],r[46]]=bankFields(r);r[47]=OCC_MAP[r[47].toUpperCase()]||(/^Z\d\d$/.test(r[47])?r[47]:'');r[48]=numeric(r[48]);r[49]=numeric(r[49]);r[50]=r[50].toUpperCase();r[51]=CASTE_MAP[r[51].toUpperCase()]||(/^V\d\d$/.test(r[51])?r[51]:'');r[52]=ROLE_MAP[r[52].toUpperCase()]??'L04';r[53]=r[54]='';
+  r[55]='ADRCRD';r[56]=trunc(r[56],200);r[57]=r[57].toUpperCase();r[58]=digits(r[58]);r[59]=trunc(r[59],200);r[60]=r[60].toUpperCase();r[61]=digits(r[61]);let k=r[2]+'|'+r[3].toUpperCase()+'|'+r[58];if(PIN_CORR[k])r[58]=PIN_CORR[k];k=r[2]+'|'+r[3].toUpperCase()+'|'+r[61];if(PIN_CORR[k])r[61]=PIN_CORR[k];r[62]='';
+  r[63]='ACTCRD';r[64]=trunc(r[64],35);r[65]=trunc(r[65],35);r[66]=trunc(r[66].toUpperCase(),30);r[67]=trunc(r[67],30);r[68]='';r[69]=reported;r[70]=loanCat;r[71]=groupTransform(r[71],loanCat);r[72]=numeric(r[72]);r[73]=purpose(r[73]);r[74]=r[74].toUpperCase();r[75]='';
+  [76,77,78,79,90].forEach(i=>r[i]=digits(r[i]).slice(0,8));let sd=dateObj(r[76]),dd=dateObj(r[77]);if(sd&&dd&&sd>dd)r[76]='';[80,81,82,83,85,87,89,92,93,96].forEach(i=>r[i]=numeric(r[i]));r[84]=r[84].toUpperCase();r[86]=numeric(r[86],true);
+  let overdue=numeric(r[87]),dpd=Math.max(0,Math.min(999,Number(numeric(r[88])||0)));r[88]=String(dpd).padStart(3,'0');r[87]=(overdue===''||overdue==='0')?(equifax&&dpd===0?'0':''):overdue;r[89]=(r[89]===''||r[89]==='0')?'':r[89];r[91]=r[91].toUpperCase();let ins=r[94].toUpperCase();r[94]=['YES','Y','1','TRUE'].includes(ins)?'Y':['NO','N','0','FALSE'].includes(ins)?'N':ins;r[95]=r[95].toUpperCase();r[97]=r[98]=r[99]='';return r}
+function validateRecord(r){let z=[];if(!r[1]||!/[A-Za-z0-9]/.test(r[1]))z.push('Member Identifier missing/invalid');if(!r[5]||r[5].replace(/[^A-Z]/g,'').length<2)z.push('Member Name missing/invalid');if(!(r[27]||r[28]||r[29]||r[38]||r[40]))z.push('No valid CIC identity document or telephone number');if(!((r[56]&&r[57]&&r[58])||(r[59]&&r[60]&&r[61])))z.push('No complete valid address');if(!r[64]||!r[65])z.push('Account reference/account number missing');if(!['T01','T02','T03','T04','T05','T06','T07','T08'].includes(r[70]))z.push('Invalid loan category');if(r[70]!=='T03'&&!r[71])z.push('Group Identifier missing');if(!/^S(0[4-9]|1[0-8])$/.test(r[74]))z.push('Invalid account status');if(!r[77])z.push('Disbursement date missing');if(!isPositive(r[82])&&r[74]!=='S15')z.push('Disbursed amount missing/zero');let st=r[74],bal=isPositive(r[86]),od=isPositive(r[87]),dpd=Number(r[88]||0);if(st==='S05'&&(!od||dpd===0))z.push('S05 delinquent account has zero DPD or amount overdue');if(['S07','S09','S12'].includes(st)){if(!r[78])z.push(st+' closed account missing close date');if(bal||od||dpd>0)z.push(st+' closed account has positive balance/overdue/DPD')}if(['S04','S05','S08'].includes(st)&&r[78])z.push(st+' open account has close date');if(['S06','S10','S11'].includes(st)&&(!isPositive(r[89])||!r[90]))z.push(st+' account missing write-off amount/date');return z}
+function header(member,reported,created,freq){return 'HDR'+'HM'+'MFI'+'3.3'+padRight(member,10)+padRight(COMPANY,30)+padRight('HO',30)+reported+created+padRight('JLG',63)+padRight(freq,30)}
+function trailer(member){return 'TRL'+'3.3'+padRight(member,30)}
+function makeCDF(rows,bureau,reported,created,freq){const eq=bureau==='Equifax',ci=bureau==='CIBIL';const transformed=[],excluded=[];const seen=new Set();rows.forEach((src,idx)=>{const r=transformRow(src,reported,eq,bureau==='HighMark');const reasons=validateRecord(r);if(seen.has(r[64]))reasons.push('Duplicate Unique Account Reference');seen.add(r[64]);if(reasons.length)excluded.push({row:idx+2,member:r[1],account:r[65],status:r[74],reason:reasons.join('; ')});else transformed.push(r)});const body=transformed.map(r=>r.join('|')+(ci?'|':''));const text=[header(IDS[bureau],reported,created,freq),...body,trailer(IDS[bureau])].join('\r\n')+'\r\n';return{text,rows:transformed,excluded}}
+async function readExcel(file){if(!file)throw new Error('Excel file not selected.');if(typeof XLSX==='undefined')throw new Error('Excel reader library did not load. Please connect to the internet once and reopen this HTML.');const data=await file.arrayBuffer();const wb=XLSX.read(data,{type:'array',raw:false,cellDates:false});const sh=wb.Sheets[wb.SheetNames[0]];let arr=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:false,blankrows:false});if(!arr.length)throw new Error('The first sheet is empty.');arr=arr.map(r=>Array.from({length:100},(_,i)=>r[i]??''));const hdr=arr[0].map(asciiNorm);if(arr[0].length<100||!EXPECTED_HEADERS.every((h,i)=>hdr[i]===h))throw new Error('Expected UCRF JLG 100-column template was not found in the first sheet.');return{headers:hdr,rows:arr.slice(1).filter(r=>r.some(v=>asciiNorm(v)!==''))}}
+function blobDownload(name,text,type='text/plain'){const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);generated.push(url);return{url,name,size:blob.size}}
+function csvCell(v){v=String(v??'');return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function excludedCSV(items){let rows=[['Source','Excel Row','Member Identifier','Account Number','Account Status','Reason'],...items.map(x=>[x.source,x.row,x.member,x.account,x.status,x.reason])];return '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n'}
+function summaryText(results,reported,created,freq){let s=['ANIK Financial Services Pvt. Ltd. - CIC Submission Summary','='.repeat(72),'Reported date              : '+reported,'File creation date         : '+created,'File frequency             : '+freq,'UCRF layout                : MFI JLG Version 3.3.1',''];for(const x of results)s.push(`${x.bureau.padEnd(12)} | Member ${IDS[x.bureau].padEnd(10)} | Source ${x.source} | Included ${x.result.rows.length} | Held out ${x.result.excluded.length}`);s.push('','Validation:','- Header fixed length: 190 bytes','- Trailer fixed length: 36 bytes','- ASCII-compatible content and CRLF line endings','- Equifax DPD 000 => Amount Overdue 0','- CIBIL trailing blank dummy position added','- CRIF High Mark generated only from separate source Excel','','Portal DSR/processing report is the final proof of acceptance.');return s.join('\r\n')+'\r\n'}
+function renderDownloads(files){const box=document.getElementById('downloads');box.innerHTML='';files.forEach(f=>{const d=document.createElement('div');d.className='download';d.innerHTML=`<div class="meta"><strong>${f.name}</strong><small>${(f.size/1024).toFixed(1)} KB</small></div><button>Download</button>`;d.querySelector('button').onclick=()=>{const a=document.createElement('a');a.href=f.url;a.download=f.name;a.click()};box.appendChild(d)})}
+function renderExcluded(items){const b=document.getElementById('excludedBody');b.innerHTML=items.length?items.map(x=>`<tr><td>${x.source}</td><td>${x.row}</td><td>${x.member}</td><td>${x.account}</td><td>${x.status}</td><td>${x.reason}</td></tr>`).join(''):'<tr><td colspan="6">No held-out records.</td></tr>'}
+function setKpis(source,ready,held){document.getElementById('sourceKpi').textContent=source.toLocaleString();document.getElementById('readyKpi').textContent=ready.toLocaleString();document.getElementById('heldKpi').textContent=held.toLocaleString()}
+async function analyze(){try{showStatus('Reading and checking Excel files…','info');const commonFile=document.getElementById('commonFile').files[0],hmFile=document.getElementById('highmarkFile').files[0];let common=null,hm=null;if(commonFile)common=await readExcel(commonFile);if(hmFile)hm=await readExcel(hmFile);if(!common&&!hm)throw new Error('Select at least one Excel file.');analysis={common,hm};let msg=[];if(common)msg.push(`Common Excel: ${common.rows.length.toLocaleString()} records, 100 columns verified.`);if(hm)msg.push(`High Mark Excel: ${hm.rows.length.toLocaleString()} records, 100 columns verified.`);showStatus(msg.join('\n'),'ok');setKpis((common?.rows.length||0)+(hm?.rows.length||0),0,0)}catch(e){analysis=null;showStatus(e.message,'err')}}
+async function generateFiles(){try{if(!analysis)await analyze();if(!analysis)return;const reported=ddmmyyyy(document.getElementById('reportedDate').value),created=ddmmyyyy(document.getElementById('creationDate').value),freq=document.getElementById('frequency').value;if(!dateObj(reported)||!dateObj(created))throw new Error('Select valid Reported Date and File Creation Date.');if(dateObj(created)<dateObj(reported))throw new Error('File Creation Date cannot be earlier than Reported Date.');generated.forEach(URL.revokeObjectURL);generated=[];const selected=[];if(document.getElementById('eq').checked)selected.push('Equifax');if(document.getElementById('ex').checked)selected.push('Experian');if(document.getElementById('ci').checked)selected.push('CIBIL');if(document.getElementById('hm').checked)selected.push('HighMark');if(!selected.length)throw new Error('Select at least one CIC.');if(selected.some(x=>x!=='HighMark')&&!analysis.common)throw new Error('Common Excel is required for Equifax, Experian and CIBIL.');if(selected.includes('HighMark')&&!analysis.hm)throw new Error('Separate High Mark Excel is required.');showStatus('Applying UCRF and bureau-specific rules…','info');const results=[];for(const bureau of selected){const rows=bureau==='HighMark'?analysis.hm.rows:analysis.common.rows;results.push({bureau,source:rows.length,result:makeCDF(rows,bureau,reported,created,freq)})}const files=[],allExcluded=[];for(const x of results){let suffix=x.bureau==='CIBIL'?'-ANIK_JLG_CIBIL_101.cdf':'-ANIK_JLG.cdf';const name=`MFI-${freq}-${reported}-${IDS[x.bureau]}${suffix}`;files.push(blobDownload(name,x.result.text,'application/octet-stream'));x.result.excluded.forEach(e=>allExcluded.push({...e,source:x.bureau}))}const baseExcluded=new Map();for(const e of allExcluded){const key=e.source==='HighMark'?'HM|'+e.member+'|'+e.account:'COMMON|'+e.member+'|'+e.account;if(!baseExcluded.has(key))baseExcluded.set(key,{...e,source:e.source==='HighMark'?'High Mark':'Common'})}const uniqueExcluded=[...baseExcluded.values()];files.push(blobDownload(`ANIK_CIC_Excluded_Records_${reported}.csv`,excludedCSV(uniqueExcluded),'text/csv'));files.push(blobDownload(`ANIK_CIC_${freq}_${reported}_Validation_Summary.txt`,summaryText(results,reported,created,freq),'text/plain'));renderDownloads(files);renderExcluded(uniqueExcluded);const source=results.reduce((a,x)=>a+x.source,0),ready=results.reduce((a,x)=>a+x.result.rows.length,0),held=uniqueExcluded.length;setKpis(source,ready,held);showStatus(`Files generated successfully.\nSelected CICs: ${selected.join(', ')}\nHeld-out unique records: ${held}\nDownload each file below and verify the CIC processing report after upload.`,'ok')}catch(e){showStatus(e.message,'err')}}
+function resetAll(){generated.forEach(URL.revokeObjectURL);generated=[];analysis=null;document.querySelectorAll('input[type=file]').forEach(x=>x.value='');document.getElementById('downloads').innerHTML='<div class="sub">Generated files will appear here.</div>';document.getElementById('excludedBody').innerHTML='<tr><td colspan="6">No processing completed.</td></tr>';setKpis(0,0,0);document.getElementById('status').className='status'}
+document.getElementById('analyzeBtn').onclick=analyze;document.getElementById('generateBtn').onclick=generateFiles;document.getElementById('resetBtn').onclick=resetAll;
+const today=new Date(),iso=today.toISOString().slice(0,10);document.getElementById('creationDate').value=iso;document.getElementById('reportedDate').value=iso;
+</script>
+</body>
+</html>
